@@ -40,7 +40,9 @@ In my project overview I wrote that it is important to me because everyone shoul
 | December 25, 2026 | Public copy made without character art. |
 | December 25, 2026 | Layout changed so the map comes first and help by need is separate. |
 
-**Who did what.** I set the purpose, chose the theme, the scale, the art and the layout, and gave feedback between versions. I used Claude, an AI assistant, to write the code and the fictional text, draw the map, and run the tests, from my direction.
+**Who did what.** I set the purpose, chose the theme, the scale, the art and the layout, and gave feedback between versions. Claude, an AI assistant, wrote the first version of the code and the fictional text, drew the map, and ran the tests, from my direction. The commits credit us both.
+
+From here we share the coding. Each task is an [issue on GitHub](https://github.com/donsegura/trainer-college-map/issues): I write the ones assigned to me, Claude takes the harder ones, and Claude reviews my changes before they go live.
 
 ## How the code works
 
@@ -52,7 +54,7 @@ In my project overview I wrote that it is important to me because everyone shoul
 
 **Keeping staff details private.** The trainer page reads only from views that leave out staff-only rows. Those rows are never written into the file, so they can't be found in the page source either. The staff page has no login here, because everything in it is fictional.
 
-**Tests.** `tests/check.mjs` opens the pages in a real browser. It checks that the map fits the first screen, buildings and filters show the right results, search finds people by name, room and region, keyboard control works, nothing is too wide for a phone, and no staff-only detail is on the trainer page.
+**Tests.** `tests/check.mjs` opens the pages in a real browser. It checks that the map fits the first screen, buildings and filters show the right results, search finds people by name, room and region, keyboard control works, nothing is too wide for a phone, and no staff-only detail is on the trainer page. GitHub runs it on every change.
 
 ## Limits and next steps
 

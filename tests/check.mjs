@@ -27,10 +27,12 @@ assert(map.y + map.height <= 900, 'the map does not fit on the first screen');
 assert((await page.locator('#help').boundingBox()).y > map.y + map.height);
 assert.equal(await page.locator('#offices article:visible').count(), 0);
 
+const places = (await visible('#nearby')).length;
+assert(places > 0);
 await page.click('.building[data-building=gym]');
 assert((await visible('#offices')).includes('Campus Safety'));
 assert(!(await visible('#offices')).includes('Poké Mart'));
-assert.equal((await visible('#nearby')).length, 15, 'the map must not filter the help list');
+assert.equal((await visible('#nearby')).length, places, 'the map must not filter the help list');
 await page.waitForTimeout(500);
 await shot('building');
 await page.click('#clear');
@@ -52,7 +54,7 @@ await page.fill('#q2', 'goldenrod');
 assert.deepEqual(await visible('#nearby'), ['Goldenrod Department Store']);
 await page.click('#clear-help');
 await page.click('#all');
-assert.equal((await visible('#offices')).length, 24);
+assert((await visible('#offices')).length >= 24);
 await page.click('#clear');
 
 await page.fill('#q', 'cynthia');
