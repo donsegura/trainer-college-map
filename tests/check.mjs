@@ -1,0 +1,83 @@
+// Opens the built pages in headless Chromium and checks the main flows.
+// Usage: node tests/check.mjs [screenshot-dir]
+import { createRequire } from 'node:module';
+import { mkdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const base = new URL('../docs/', import.meta.url).href;
+const shots = process.argv[2];
+if (shots) mkdirSync(shots, { recursive: true });
+
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+const visible = (sel) => page.locator(`${sel} article:visible h3`).allTextContents();
+const shot = async (name) => shots && page.screenshot({ path: `${shots}/${name}.png` });
+
+await page.goto(`${base}index.html`);
+await shot('trainer');
+const html = await page.content();
+for (const secret of ['Master Ball Vault', 'League Council', 'Pidgey Mail Room', 'Looker', 'Clavell', 'Geeta', 'Game Corner'])
+  assert(!html.includes(secret), `trainer page leaks: ${secret}`);
+
+await page.click('.building[data-building=gym]');
+assert((await visible('#offices')).includes('Campus Safety'));
+assert(!(await visible('#offices')).includes('Poké Mart'));
+await page.waitForTimeout(500);
+await shot('building');
+await page.click('#clear');
+
+await page.click('#need-rocket');
+assert((await visible('#nearby')).includes('Saffron Fighting Dojo'));
+assert((await visible('#offices')).includes('Campus Safety'));
+await shot('need');
+await page.click('#clear');
+
+await page.fill('#q', 'cynthia');
+assert.deepEqual(await visible('#departments'), ['Humanities, Social Science and Education']);
+assert.equal(await page.locator('#departments li:visible').count(), 1);
+await page.fill('#q', 'G31');
+assert.equal(await page.locator('#departments li:visible', { hasText: 'Misty' }).count(), 1);
+for (const region of ['Kanto', 'Johto', 'Hoenn', 'Sinnoh', 'Unova', 'Kalos', 'Alola', 'Galar', 'Paldea']) {
+  await page.fill('#q', region);
+  assert((await page.locator('#departments li:visible').count()) >= 5, `too few trainers from ${region}`);
+}
+await page.fill('#q', 'hoenn');
+await page.locator('#departments').scrollIntoViewIfNeeded();
+await page.waitForTimeout(800);
+await shot('search');
+await page.fill('#q', 'zzz');
+assert(await page.locator('#none').isVisible());
+await page.click('#clear');
+
+await page.focus('.building[data-building=lab]');
+await page.keyboard.press('Enter');
+assert.equal(await page.getAttribute('.building[data-building=lab]', 'aria-pressed'), 'true');
+await page.click('#clear');
+await page.locator('[data-go=tower]').first().click();
+assert.equal(await page.getAttribute('.building[data-building=tower]', 'aria-pressed'), 'true');
+await page.waitForTimeout(500);
+await shot('whole-campus');
+
+await page.goto(`${base}leaders.html`);
+assert((await visible('#offices')).includes('Purchasing and Master Ball Vault'));
+assert.equal(await page.locator('img').count(), 0);
+assert.equal(await page.locator('.people li').count(), await page.locator('.people .badge').count());
+
+for (const width of [390, 360]) {
+  await page.setViewportSize({ width, height: 844 });
+  await page.goto(`${base}index.html`);
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  assert(wide <= 0, `page is ${wide}px too wide at ${width}px`);
+}
+await shot('phone');
+await page.locator('#map').scrollIntoViewIfNeeded();
+await shot('phone-map');
+await page.setViewportSize({ width: 1280, height: 900 });
+await page.emulateMedia({ colorScheme: 'dark' });
+await page.goto(`${base}index.html`);
+await shot('dark');
+assert.deepEqual(errors, []);
+await browser.close();
+console.log('All checks passed.');
