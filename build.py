@@ -14,6 +14,7 @@ PAGES = {
     "leader": ("leaders.html", "Gym leader and staff map",
                "Everything on the trainer map, plus offices that serve employees."),
 }
+REGIONS = ["Kanto", "Johto", "Hoenn", "Sinnoh", "Unova", "Kalos", "Alola", "Galar", "Paldea"]
 OTHER = {"trainer": ("leaders.html", "Gym leader and staff page"), "leader": ("index.html", "Trainer page")}
 
 
@@ -96,10 +97,17 @@ def office_card(o, people, needs, names):
             + who + "</article>")
 
 
+def campus_help_card(o, needs, names):
+    """Short version of an office for the "Find help by need" part of the page."""
+    where = f'<button type="button" class="place" data-go="{o["building_id"]}">{e(o["building_name"])}</button>, room {e(o["room"])}'
+    return (f'<article data-needs="{" ".join(needs)}" data-text="{words(o["name"], o["summary"], *(names[n] for n in needs))}">'
+            f'<h3>{e(o["name"])}</h3><p>{e(o["summary"])}</p>' + rows([("Where", where), ("Phone", phone(o["phone"]))]) + "</article>")
+
+
 def community_card(c, needs, names):
     tag = "" if c["confirmed"] else '<span class="tag">Details not confirmed yet</span>'
     text = words(c["name"], c["summary"], c["town"], c["region"], *(names[n] for n in needs))
-    return (f'<article data-needs="{" ".join(needs)}" data-text="{text}"><h3>{e(c["name"])}</h3>{tag}<p>{e(c["summary"])}</p>'
+    return (f'<article data-needs="{" ".join(needs)}" data-region="{e(c["region"] or "")}" data-text="{text}"><h3>{e(c["name"])}</h3>{tag}<p>{e(c["summary"])}</p>'
             + rows([("Where", e(", ".join(t for t in (c["town"], c["region"]) if t))), ("Phone", phone(c["phone"])), ("Welcomes", c["welcomes"] and e(c["welcomes"]))])
             + "</article>")
 
@@ -143,17 +151,24 @@ def build():
     community = "".join(community_card(c, linked("community_needs", "community_id", c["id"]), names)
                         for c in db.execute("SELECT * FROM public_community ORDER BY confirmed DESC, name"))
     for audience, (filename, title, intro) in PAGES.items():
-        cards, counts = {"service": [], "department": []}, {}
+        cards, counts, campus_help = {"service": [], "department": []}, {}, []
         for o in db.execute(f"SELECT o.*, b.name AS building_name FROM {audience}_offices o "
                             "LEFT JOIN buildings b ON b.id = o.building_id ORDER BY o.name"):
             people = db.execute(f"SELECT * FROM {audience}_people WHERE office_id = ? ORDER BY id", (o["id"],)).fetchall()
-            cards[o["kind"]].append(office_card(o, people, linked("office_needs", "office_id", o["id"]), names))
+            office_needs = linked("office_needs", "office_id", o["id"])
+            cards[o["kind"]].append(office_card(o, people, office_needs, names))
+            if office_needs:
+                campus_help.append(campus_help_card(o, office_needs, names))
             counts[o["building_id"]] = counts.get(o["building_id"], 0) + 1
         link, label = OTHER[audience]
         page = template
         for key, value in {
             "TITLE": e(title), "INTRO": e(intro), "OTHER": f'<a href="{link}">{label}</a>',
             "NEEDS": "".join(f'<button type="button" id="need-{n["id"]}" data-need="{n["id"]}" aria-pressed="false">{e(n["name"])}</button>' for n in needs),
+            "REGIONS": "".join(f'<button type="button" data-region="{r}" aria-pressed="false">{r}</button>' for r in REGIONS),
+            "BUILDINGS": "".join(f'<li><button type="button" class="place" data-go="{b["id"]}">{e(b["name"])}</button></li>'
+                                 for b in db.execute("SELECT * FROM buildings ORDER BY name") if counts.get(b["id"])),
+            "CAMPUS_HELP": "".join(campus_help),
             "MAP": "".join(building_svg(b, counts.get(b["id"], 0)) for b in db.execute("SELECT * FROM buildings ORDER BY y")),
             "OFFICES": "".join(cards["service"]), "DEPARTMENTS": "".join(cards["department"]), "COMMUNITY": community,
         }.items():

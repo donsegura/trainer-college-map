@@ -21,17 +21,38 @@ const html = await page.content();
 for (const secret of ['Master Ball Vault', 'League Council', 'Pidgey Mail Room', 'Looker', 'Clavell', 'Geeta', 'Game Corner'])
   assert(!html.includes(secret), `trainer page leaks: ${secret}`);
 
+// The map comes first and fits on the first screen. Help by need is a separate part below it.
+const map = await page.locator('#map').boundingBox();
+assert(map.y + map.height <= 900, 'the map does not fit on the first screen');
+assert((await page.locator('#help').boundingBox()).y > map.y + map.height);
+assert.equal(await page.locator('#offices article:visible').count(), 0);
+
 await page.click('.building[data-building=gym]');
 assert((await visible('#offices')).includes('Campus Safety'));
 assert(!(await visible('#offices')).includes('Poké Mart'));
+assert.equal((await visible('#nearby')).length, 15, 'the map must not filter the help list');
 await page.waitForTimeout(500);
 await shot('building');
 await page.click('#clear');
 
 await page.click('#need-rocket');
 assert((await visible('#nearby')).includes('Saffron Fighting Dojo'));
-assert((await visible('#offices')).includes('Campus Safety'));
+assert((await visible('#on-campus')).includes('Campus Safety'));
+assert.equal((await visible('#offices')).length, 0, 'the help list must not filter the map');
+await page.click('button[data-region=Alola]');
+assert.deepEqual(await visible('#nearby'), ['International Police Tip Line']);
+await page.click('button[data-region=Alola]');
+await page.locator('#help').evaluate((x) => x.scrollIntoView());
 await shot('need');
+await page.locator('#on-campus article:visible .place').first().click();
+assert((await visible('#offices')).length > 0);
+await page.click('#clear');
+await page.click('#clear-help');
+await page.fill('#q2', 'goldenrod');
+assert.deepEqual(await visible('#nearby'), ['Goldenrod Department Store']);
+await page.click('#clear-help');
+await page.click('#all');
+assert.equal((await visible('#offices')).length, 24);
 await page.click('#clear');
 
 await page.fill('#q', 'cynthia');
@@ -60,7 +81,9 @@ assert.equal(await page.getAttribute('.building[data-building=tower]', 'aria-pre
 await page.waitForTimeout(500);
 await shot('whole-campus');
 
+assert((await page.locator('#about').textContent()).includes('Jamil'));
 await page.goto(`${base}leaders.html`);
+await page.click('#all');
 assert((await visible('#offices')).includes('Purchasing and Master Ball Vault'));
 assert.equal(await page.locator('img').count(), 0);
 assert.equal(await page.locator('.people li').count(), await page.locator('.people .badge').count());

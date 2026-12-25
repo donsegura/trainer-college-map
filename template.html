@@ -9,7 +9,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
-.band{padding:clamp(20px,3vw,36px) max(16px,calc((100% - 1240px)/2),4vw)}
+.band{padding:clamp(18px,2.4vw,30px) max(16px,calc((100% - 1240px)/2),4vw)}
 header{background:var(--red);color:#fff;border-bottom:12px solid var(--dark)}
 header p{margin:8px 0 0;max-width:62ch}header a,footer a{color:#fff}
 h1,h2{font-family:"Pixelify Sans","Atkinson Hyperlegible",sans-serif}
@@ -19,11 +19,14 @@ a{color:var(--link);text-underline-offset:3px;overflow-wrap:anywhere}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--link);outline-offset:3px}header :focus-visible{outline-color:#fff}
 .skip{position:absolute;left:-999px}.skip:focus{left:16px;top:8px;background:#fff;color:var(--dark);padding:10px;z-index:2}
-.find{margin-top:20px;max-width:620px}.find label{font-weight:700}
-.find input{display:block;width:100%;height:52px;margin-top:4px;padding:0 14px;border:3px solid var(--dark);background:#fff;color:var(--dark);font-size:18px}
-.needs{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.needs button{min-height:44px;padding:4px 16px;border:3px solid #fff;background:none;color:#fff;font-weight:700}
-.needs [aria-pressed=true]{background:#fff;color:var(--dark)}
+.jump{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:10px}.jump a{display:inline-block;padding:10px 0;font-weight:700}
+.find{max-width:620px;margin-bottom:16px}.near .find{margin:22px 0 0}.find label{font-weight:700}
+.find input{display:block;width:100%;height:52px;margin-top:4px;padding:0 14px;border:3px solid var(--ink);background:var(--bg);font-size:18px}
+.needs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.needs button{min-height:44px;padding:4px 16px;border:3px solid var(--ink);background:var(--bg);font-weight:700}
+.needs [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.buildings{list-style:none;margin:12px 0 18px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:0 20px}.buildings .place{min-height:44px;text-align:start}
+#start p{margin:0}
 .explore{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
 .mapside{position:sticky;top:16px}
 svg{display:block;width:100%;height:auto;max-height:78vh;background:var(--grass);border:4px solid var(--dark)}
@@ -39,7 +42,7 @@ svg{display:block;width:100%;height:auto;max-height:78vh;background:var(--grass)
 .building[aria-pressed=true] .pin{animation:drop .35s steps(5)}@keyframes drop{from{translate:0 -40px}}
 @media(prefers-reduced-motion:reduce){.building .pin{animation:none!important}}
 .zoom{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px;font-size:15px}
-.zoom button,#clear{min-height:44px;padding:4px 14px;border:3px solid var(--ink);background:var(--bg);font-weight:700}
+.zoom button,.plain,.status button{min-height:44px;padding:4px 14px;border:3px solid var(--ink);background:var(--bg);font-weight:700}
 .status{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;min-height:72px;margin-bottom:8px;padding:10px 16px;border:4px double var(--ink)}
 .status p{font-size:20px}
 #departments h2{margin:28px 0 14px}#offices:not(:has(article:not([hidden])))+#departments h2{margin-top:12px}
@@ -55,6 +58,7 @@ dt{font-weight:700}dd{margin:0}
 details{margin-top:12px}summary{cursor:pointer;font-weight:700;color:var(--link);min-height:44px;padding-top:9px}details .people{margin-top:4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 32px;margin-top:16px}
 .near{background:var(--near)}.near article{border-color:light-dark(#d9b53c,#4b4870)}.near a{color:light-dark(#8c1611,#ffb3a8)}
+#about p{margin:12px 0 0;max-width:72ch}.near>p{margin:6px 0 0}.near h3[id]{margin-top:22px}#on-campus,#nearby{margin-top:32px}#on-campus .grid{margin-top:12px}.near .status{background:var(--bg)}
 .empty{margin:14px 0 0;max-width:62ch}
 footer{background:var(--dark);color:#fff}footer p{margin:0 0 8px;max-width:76ch}
 @media(max-width:820px){.explore{grid-template-columns:minmax(0,1fr)}.mapside{position:static}svg{max-height:none}.needs button{padding-inline:12px;font-size:16px}}
@@ -62,12 +66,11 @@ footer{background:var(--dark);color:#fff}footer p{margin:0 0 8px;max-width:76ch}
 <a class="skip" href="#results">Skip to the list of offices</a>
 <header class="band">
 <h1>{{TITLE}}</h1><p>{{INTRO}}</p>
-<p>Global Trainer College is a made-up school in an unofficial Pokémon fan project. {{OTHER}}</p>
-<div class="find"><label for="q">Search by office, trainer, region or room</label><input id="q" type="search" autocomplete="off" placeholder="Try Cynthia, Galar, or G-13"></div>
-<div class="needs" role="group" aria-label="Filter by what you need">{{NEEDS}}</div>
+<p>Global Trainer College is a made-up school in an unofficial Pokémon fan project, made by Jamil. {{OTHER}}</p>
+<nav class="jump" aria-label="On this page"><a href="#campus">Campus map</a><a href="#help">Find help by need</a><a href="#about">About this project</a></nav>
 </header>
 <main>
-<section class="band explore">
+<section class="band explore" id="campus" aria-label="Campus map and offices">
 <div class="mapside">
 <svg id="map" viewBox="128 104 392 352" role="group" aria-label="Campus map. Choose a building to see its offices." shape-rendering="crispEdges">
 <defs>
@@ -84,50 +87,78 @@ footer{background:var(--dark);color:#fff}footer p{margin:0 0 8px;max-width:76ch}
 <div class="zoom"><button type="button" id="zoom">Show whole campus</button><span>The Day Care, Tower, Power Plant and Safari Zone are past the trees.</span></div>
 </div>
 <div id="results" tabindex="-1">
-<div class="status"><p id="status" role="status">Campus offices</p><button type="button" id="clear" hidden>Show everything</button></div>
+<div class="find"><label for="q">Search by office, trainer, region or room</label><input id="q" type="search" autocomplete="off" placeholder="Try Cynthia, Galar, or G-13"></div>
+<div class="status"><p id="status" role="status">Campus offices</p><button type="button" id="clear" hidden>Clear</button></div>
+<div id="start" hidden><p>Choose a building on the map, or from this list, to see its offices and people.</p>
+<ul class="buildings">{{BUILDINGS}}</ul><button type="button" class="plain" id="all">List every office</button></div>
 <div id="offices">{{OFFICES}}</div>
 <section id="departments"><h2>Faculty by department</h2>{{DEPARTMENTS}}</section>
-<p class="empty" id="none" hidden></p>
+<p class="empty" id="none" hidden>Nothing on campus matches. For help elsewhere, see <a href="#help">Find help by need</a>.</p>
 </div>
 </section>
-<section class="band near" id="nearby"><h2>Around the world</h2><div class="grid">{{COMMUNITY}}</div>
-<p class="empty" id="nonear" hidden>No place is listed for this yet.</p></section>
+<section class="band near" id="help"><h2>Find help by need</h2>
+<p>Choose what you need, your region, or both.</p>
+<h3 id="by-need">What do you need?</h3><div class="needs" role="group" aria-labelledby="by-need">{{NEEDS}}</div>
+<h3 id="by-region">Which region?</h3><div class="needs" role="group" aria-labelledby="by-region">{{REGIONS}}</div>
+<div class="find"><label for="q2">Search places</label><input id="q2" type="search" autocomplete="off" placeholder="Try hot springs, or Goldenrod"></div>
+<section id="on-campus" hidden><h3>On campus</h3><div class="grid">{{CAMPUS_HELP}}</div></section>
+<section id="nearby"><div class="status"><h3>Around the world: <span id="count" role="status"></span></h3><button type="button" id="clear-help" hidden>Clear</button></div>
+<div class="grid">{{COMMUNITY}}</div>
+<p class="empty" id="nonear" hidden>No place is listed for this yet. Try another region.</p></section></section>
+<section class="band" id="about"><h2>About this project</h2>
+<p>I'm Jamil, a student at Raritan Valley Community College (RVCC) in New Jersey. As a fellow with its Department of Institutional Engagement and Service Learning, I'm making the Campus Resource Hub: one place where students can find offices, faculty and community help without bouncing from person to person. I care about it because everyone should have access to help and feel comfortable asking for it.</p>
+<p>This is the portfolio version. It keeps the hub's map, search and structure, and swaps the real people, contacts and organizations for a fictional Pokémon college, so I can show the work without putting anyone's details in a demo. It is my own project, not an official RVCC page.</p>
+<p>The full record, with the design choices and how the code works, is in <a href="https://github.com/donsegura/trainer-college-map/blob/main/PROJECT.md">PROJECT.md on GitHub</a>.</p></section>
 </main>
 <footer class="band"><p>Everything on this page is fictional. The phone numbers and email addresses do not work.</p><p>Fan-made portfolio project. Not made, approved or sponsored by Nintendo, Creatures Inc., GAME FREAK or The Pokémon Company. Pokémon and its character names are their trademarks. All drawings on this site are original.</p></footer>
 <script>{
 const $=i=>document.getElementById(i),all=(s,r=document)=>[...r.querySelectorAll(s)];
-const pins=all('.building'),needs=all('[data-need]'),map=$('map'),core=map.getAttribute('viewBox'),whole='0 0 640 600';
-let building='',need='';
-const pin=id=>pins.find(p=>p.dataset.building===id);
+const pins=all('.building'),needs=all('[data-need]'),regions=all('button[data-region]'),map=$('map'),core=map.getAttribute('viewBox'),whole='0 0 640 600';
+const wordsIn=i=>$(i).value.toLowerCase().split(/\s+/).filter(Boolean),pin=id=>pins.find(p=>p.dataset.building===id);
 const zoom=on=>{map.setAttribute('viewBox',on?whole:core);$('zoom').textContent=on?'Show main buildings':'Show whole campus';
  for(const p of pins)if(p.dataset.far==='1')p.setAttribute('tabindex',on?0:-1)};
-const draw=()=>{
- const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean),on=building||need||words.length,narrow=!!building||words.length>0;
- const show=(box,byBuilding)=>{let n=0;for(const a of all('article',box)){
-  const here=x=>!byBuilding||!building||x.dataset.building===building,has=x=>words.every(w=>x.dataset.text.includes(w));
+
+// Part 1: the map, with campus offices and people.
+let building='',everything=false;
+const drawCampus=()=>{
+ const words=wordsIn('q'),narrow=!!building||words.length>0,on=narrow||everything;
+ const here=x=>!building||x.dataset.building===building,has=x=>words.every(w=>x.dataset.text.includes(w));
+ const show=box=>{let n=0;for(const a of all('article',box)){
   const people=all('.people li',a),more=a.querySelector('details'),office=here(a)&&has(a);
   // An office that matches keeps its own contacts. A department lists only the people who match.
-  const match=people.filter(p=>here(p)&&(has(p)||has(a)));
-  const ok=(office||match.length>0)&&(!need||a.dataset.needs.split(' ').includes(need));
+  const match=people.filter(p=>here(p)&&(has(p)||has(a))),ok=on&&(office||match.length>0);
   for(const p of people)p.hidden=narrow&&!match.includes(p)&&!(office&&!more);
   for(const u of all('.people',a))u.hidden=!all('li:not([hidden])',u).length;
   if(more){const left=all('li:not([hidden])',more).length;more.hidden=!left;more.open=narrow&&!has(a);more.querySelector('summary').textContent=`${left} ${more.previousElementSibling?.matches('.people:not([hidden])')?'more ':''}faculty`}
   a.hidden=!ok;n+=ok}return n};
- const o=show($('offices'),true),d=show($('departments'),true),c=show($('nearby'),false);
- $('departments').hidden=!d;$('none').hidden=o+d>0;$('nonear').hidden=c>0;$('clear').hidden=!on;
- $('none').textContent=c&&!building?'Nothing on campus matches. See the places around the world below.':'Nothing on campus matches. Check the spelling, or choose Show everything.';
- $('nearby').hidden=!!building&&!need&&!words.length;
- const parts=[need&&$('need-'+need).textContent,building&&pin(building).dataset.name,words.length&&`“${$('q').value.trim()}”`].filter(Boolean);
- $('status').textContent=on?`${parts.join(', ')}: ${o+d} on campus`:`${o} offices and ${d} departments`;
- for(const p of pins)p.setAttribute('aria-pressed',p.dataset.building===building);
- for(const b of needs)b.setAttribute('aria-pressed',b.dataset.need===need)};
-const pick=id=>{building=building===id?'':id;draw()};
+ const o=show($('offices')),d=show($('departments'));
+ $('departments').hidden=!d;$('start').hidden=on;$('clear').hidden=!on;$('none').hidden=!on||o+d>0;
+ const parts=[building&&pin(building).dataset.name,words.length&&`“${$('q').value.trim()}”`].filter(Boolean);
+ $('status').textContent=on?`${parts.join(', ')||'All of campus'}: ${o+d} found`:'Campus offices and people';
+ for(const p of pins)p.setAttribute('aria-pressed',p.dataset.building===building)};
+const pick=id=>{building=building===id?'':id;drawCampus()};
 for(const p of pins){p.addEventListener('click',()=>pick(p.dataset.building));
  p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(p.dataset.building)}})}
-for(const b of needs)b.addEventListener('click',()=>{need=need===b.dataset.need?'':b.dataset.need;draw()});
-for(const b of all('[data-go]'))b.addEventListener('click',()=>{building=b.dataset.go;need='';$('q').value='';zoom(pin(building).dataset.far==='1');draw();map.scrollIntoView({block:'nearest'})});
-$('q').addEventListener('input',draw);
+for(const b of all('[data-go]'))b.addEventListener('click',()=>{building=b.dataset.go;$('q').value='';zoom(pin(building).dataset.far==='1');drawCampus();$('results').focus({preventScroll:true});$('campus').scrollIntoView({block:'start'})});
+$('q').addEventListener('input',drawCampus);
+$('all').addEventListener('click',()=>{everything=true;drawCampus();$('results').focus({preventScroll:true})});
 $('zoom').addEventListener('click',()=>zoom(map.getAttribute('viewBox')===core));
-$('clear').addEventListener('click',()=>{building=need='';$('q').value='';draw();$('results').focus({preventScroll:true})});
-zoom(false);draw();
+$('clear').addEventListener('click',()=>{building='';everything=false;$('q').value='';drawCampus();$('results').focus({preventScroll:true})});
+
+// Part 2: help by need and region. It works separately from the map.
+let need='',region='';
+const drawHelp=()=>{
+ const words=wordsIn('q2'),fits=a=>(!need||a.dataset.needs.split(' ').includes(need))&&words.every(w=>a.dataset.text.includes(w));
+ let near=0,campus=0;
+ // A place with no region serves all of them.
+ for(const a of all('#nearby article')){const ok=fits(a)&&(!region||!a.dataset.region||a.dataset.region===region);a.hidden=!ok;near+=ok}
+ for(const a of all('#on-campus article')){const ok=(!!need||words.length>0)&&fits(a);a.hidden=!ok;campus+=ok}
+ $('on-campus').hidden=!campus;$('nonear').hidden=near>0;$('count').textContent=`${near} ${near===1?'place':'places'}`;$('clear-help').hidden=!need&&!region&&!words.length;
+ for(const b of needs)b.setAttribute('aria-pressed',b.dataset.need===need);
+ for(const b of regions)b.setAttribute('aria-pressed',b.dataset.region===region)};
+for(const b of needs)b.addEventListener('click',()=>{need=need===b.dataset.need?'':b.dataset.need;drawHelp()});
+for(const b of regions)b.addEventListener('click',()=>{region=region===b.dataset.region?'':b.dataset.region;drawHelp()});
+$('q2').addEventListener('input',drawHelp);
+$('clear-help').addEventListener('click',()=>{need=region=$('q2').value='';drawHelp();needs[0].focus()});
+zoom(false);drawCampus();drawHelp();
 }</script></body></html>

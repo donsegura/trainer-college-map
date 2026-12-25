@@ -1,6 +1,10 @@
 # Global Trainer College map
 
-An interactive campus map and directory for a made-up Pokémon trainer college, with trainers from nine regions. Click a building, choose what you need, or search by trainer, region, partner Pokémon or room.
+An interactive campus map and directory for a made-up Pokémon trainer college, with trainers from nine regions. Click a building or search to see its offices and people. Below the map, a separate section finds help by need and region.
+
+By Jamil ([donsegura](https://github.com/donsegura)). This is the portfolio version of the Campus Resource Hub, my fellowship project at Raritan Valley Community College. The hub helps students find offices, faculty and community help in one place. This version swaps the real people and contacts for fictional ones.
+
+[PROJECT.md](PROJECT.md) has the reason for the project, why it looks like this, and a full record of how it was made.
 
 Built with HTML, CSS and SQL, plus a small script for the map and search. No framework and nothing to install.
 
