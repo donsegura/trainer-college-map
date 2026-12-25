@@ -42,7 +42,7 @@ In my project overview I wrote that it is important to me because everyone shoul
 
 **Who did what.** I set the purpose, chose the theme, the scale, the art and the layout, and gave feedback between versions. Claude, an AI assistant, wrote the first version of the code and the fictional text, drew the map, and ran the tests, from my direction. The commits credit us both.
 
-From here we share the coding. Each task is an [issue on GitHub](https://github.com/donsegura/trainer-college-map/issues): I write the ones assigned to me, Claude takes the harder ones, and Claude reviews my changes before they go live.
+HTML, CSS and SQL are the languages I chose for the project. Python and JavaScript are languages I don't know yet.
 
 ## How the code works
 
