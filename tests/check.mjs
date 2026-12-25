@@ -83,6 +83,30 @@ assert.equal(await page.getAttribute('.building[data-building=tower]', 'aria-pre
 await page.waitForTimeout(500);
 await shot('whole-campus');
 
+// A link can open a building, and the back button returns to the one before.
+const chosen = () => page.locator('.building[aria-pressed=true]').evaluateAll((x) => x.map((p) => p.dataset.building));
+await page.goto('about:blank');
+await page.goto(`${base}index.html#gym`);
+assert.deepEqual(await chosen(), ['gym']);
+assert((await visible('#offices')).includes('Campus Safety'));
+await page.click('.building[data-building=lab]');
+assert(page.url().endsWith('#lab'));
+await page.goBack();
+assert.deepEqual(await chosen(), ['gym']);
+await page.click('#clear');
+assert(!page.url().includes('#'));
+await page.goBack();
+assert.deepEqual(await chosen(), ['gym']);
+await page.click('.jump a[href="#help"]');
+assert.deepEqual(await chosen(), ['gym'], 'a section link must not clear the building');
+await page.goto('about:blank');
+await page.goto(`${base}index.html#tower`);
+assert(await page.locator('.building[data-building=tower]').isVisible());
+assert.deepEqual(await chosen(), ['tower']);
+await page.goto('about:blank');
+await page.goto(`${base}index.html#nowhere`);
+assert.deepEqual(await chosen(), []);
+
 assert((await page.locator('#about').textContent()).includes('Jamil'));
 await page.goto(`${base}leaders.html`);
 await page.click('#all');

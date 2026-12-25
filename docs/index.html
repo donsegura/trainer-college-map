@@ -136,14 +136,18 @@ const drawCampus=()=>{
  const parts=[building&&pin(building).dataset.name,words.length&&`“${$('q').value.trim()}”`].filter(Boolean);
  $('status').textContent=on?`${parts.join(', ')||'All of campus'}: ${o+d} found`:'Campus offices and people';
  for(const p of pins)p.setAttribute('aria-pressed',p.dataset.building===building)};
-const pick=id=>{building=building===id?'':id;drawCampus()};
+// The chosen building goes in the address, so the link can be shared and the back button works.
+const link=()=>{if(location.hash.slice(1)!==building&&(building||pin(location.hash.slice(1))))history.pushState(null,'',building?`#${building}`:location.pathname+location.search)};
+const fromLink=()=>{const id=location.hash.slice(1);if(id&&!pin(id))return;
+ building=id;if(id&&pin(id).dataset.far==='1')zoom(true);drawCampus();if(id)$('campus').scrollIntoView({block:'start'})};
+const pick=id=>{building=building===id?'':id;drawCampus();link()};
 for(const p of pins){p.addEventListener('click',()=>pick(p.dataset.building));
  p.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(p.dataset.building)}})}
-for(const b of all('[data-go]'))b.addEventListener('click',()=>{building=b.dataset.go;$('q').value='';zoom(pin(building).dataset.far==='1');drawCampus();$('results').focus({preventScroll:true});$('campus').scrollIntoView({block:'start'})});
+for(const b of all('[data-go]'))b.addEventListener('click',()=>{building=b.dataset.go;$('q').value='';zoom(pin(building).dataset.far==='1');drawCampus();link();$('results').focus({preventScroll:true});$('campus').scrollIntoView({block:'start'})});
 $('q').addEventListener('input',drawCampus);
 $('all').addEventListener('click',()=>{everything=true;drawCampus();$('results').focus({preventScroll:true})});
 $('zoom').addEventListener('click',()=>zoom(map.getAttribute('viewBox')===core));
-$('clear').addEventListener('click',()=>{building='';everything=false;$('q').value='';drawCampus();$('results').focus({preventScroll:true})});
+$('clear').addEventListener('click',()=>{building='';everything=false;$('q').value='';drawCampus();link();$('results').focus({preventScroll:true})});
 
 // Part 2: help by need and region. It works separately from the map.
 let need='',region='';
@@ -161,4 +165,6 @@ for(const b of regions)b.addEventListener('click',()=>{region=region===b.dataset
 $('q2').addEventListener('input',drawHelp);
 $('clear-help').addEventListener('click',()=>{need=region=$('q2').value='';drawHelp();needs[0].focus()});
 zoom(false);drawCampus();drawHelp();
+if(location.hash)fromLink();
+addEventListener('popstate',fromLink);
 }</script></body></html>
